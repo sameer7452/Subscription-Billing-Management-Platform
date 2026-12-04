@@ -1,0 +1,35 @@
+@model List<SubscriptionBilling.Web.Models.SubscriptionViewModel>
+@{ ViewData["Title"] = "Subscriptions"; }
+<div class="page-heading"><div><p class="muted">Manage customer subscriptions and billing periods.</p></div><a class="btn btn-primary" asp-action="Create">＋ Create subscription</a></div>
+<div class="panel">
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state"><h3>No subscriptions yet</h3><p>Create a subscription by linking a customer to a plan.</p><a asp-action="Create" class="btn btn-primary">Create your first subscription</a></div>
+    }
+    else
+    {
+        <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Customer</th><th>Plan</th><th>Price</th><th>Status</th><th>Started</th><th>Current period ends</th></tr></thead><tbody>
+        @foreach (var item in Model)
+        {
+            var normalizedStatus = (item.Status ?? string.Empty).Trim();
+            var statusKey = normalizedStatus.ToLowerInvariant();
+            var isActive = statusKey == "active";
+            var statusLabel = statusKey switch
+            {
+                "active" => "Active",
+                "pastdue" => "Past due",
+                "cancelled" => "Cancelled",
+                _ => string.IsNullOrWhiteSpace(normalizedStatus) ? "Unknown" : normalizedStatus
+            };
+            <tr>
+                <td><strong>@(string.IsNullOrWhiteSpace(item.CustomerName) ? "Unknown customer" : item.CustomerName)</strong><div class="muted small">@item.CustomerEmail</div></td>
+                <td>@(string.IsNullOrWhiteSpace(item.PlanName) ? "Unknown plan" : item.PlanName)</td>
+                <td>@item.PlanCurrency @item.PlanPrice.ToString("N2")</td>
+                <td><span class="status-pill @(isActive ? "active" : "inactive")">@statusLabel</span></td>
+                <td>@item.StartUtc.ToLocalTime().ToString("dd MMM yyyy")</td>
+                <td>@item.CurrentPeriodEndUtc.ToLocalTime().ToString("dd MMM yyyy")</td>
+            </tr>
+        }
+        </tbody></table></div>
+    }
+</div>

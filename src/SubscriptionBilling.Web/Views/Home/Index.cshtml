@@ -1,0 +1,49 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Overview";
+}
+@if (ViewBag.ApiUnavailable is string warning)
+{
+     <div class="alert alert-warning">@warning</div>
+}
+<div class="welcome-row"><div><h2>Your billing at a glance</h2><p>Monitor customers and subscription plans from one place.</p></div><a class="btn btn-dark" asp-controller="Customers" asp-action="Create">＋ Add customer</a></div>
+<div class="row g-3 metric-row">
+    <div class="col-md-6"><div class="metric-card"><div class="metric-label">TOTAL CUSTOMERS</div><div class="metric-value">@Model.CustomerCount</div><div class="metric-foot">Registered customer accounts</div></div></div>
+    <div class="col-md-6"><div class="metric-card"><div class="metric-label">ACTIVE PLANS</div><div class="metric-value">@Model.PlanCount</div><div class="metric-foot">Available subscription plans</div></div></div>
+</div>
+<div class="content-grid">
+    <section class="panel">
+        <div class="panel-head"><div><h3>Recent customers</h3><p>Latest customer accounts</p></div><a asp-controller="Customers" asp-action="Index">View all →</a></div>
+        @if (Model.RecentCustomers.Count == 0)
+        {
+            <div class="empty-state">No customers yet. Create your first customer to get started.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead><tr><th>Customer</th><th>Email</th><th>Created</th></tr></thead>
+                    <tbody>
+                        @foreach (var c in Model.RecentCustomers)
+                        {
+                            <tr><td><span class="avatar">@((c.Name.Length > 0 ? c.Name[..1] : "?").ToUpper())</span> @c.Name</td><td>@c.Email</td><td>@c.CreatedUtc.ToLocalTime().ToString("dd MMM yyyy")</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+    <section class="panel">
+        <div class="panel-head"><div><h3>Subscription plans</h3><p>Configured pricing</p></div><a asp-controller="Plans" asp-action="Index">View all →</a></div>
+        @if (Model.Plans.Count == 0)
+        {
+            <div class="empty-state">No plans created yet.</div>
+        }
+        else
+        { @foreach (var p in Model.Plans)
+            {
+                <div class="plan-line"><div><strong>@p.Name</strong><small>@(p.Interval == 1 ? "Monthly" : "Yearly") billing</small></div><strong>@p.Currency @p.Price.ToString("N2")</strong></div>
+            }          }
+        <a class="btn btn-outline-dark w-100 mt-3" asp-controller="Plans" asp-action="Create">＋ Create a plan</a>
+    </section>
+</div>

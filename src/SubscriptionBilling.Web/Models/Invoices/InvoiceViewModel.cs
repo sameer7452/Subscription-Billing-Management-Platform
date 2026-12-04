@@ -1,0 +1,1 @@
+namespace SubscriptionBilling.Web.Models; public sealed class InvoiceViewModel { public Guid Id {get;set;} public Guid SubscriptionId {get;set;} public string InvoiceNumber {get;set;}=""; public decimal Amount {get;set;} public string Currency {get;set;}="INR"; public int Status {get;set;}=1; public DateTime IssuedUtc {get;set;} public DateTime DueUtc {get;set;} }

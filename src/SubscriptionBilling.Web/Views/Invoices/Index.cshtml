@@ -1,0 +1,79 @@
+@model List<SubscriptionBilling.Web.Models.InvoiceViewModel>
+
+@{
+    ViewData["Title"] = "Invoices";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Invoices</h1>
+        <p>Review generated invoices and collect payments.</p>
+    </div>
+</div>
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Invoice</th>
+                    <th>Subscription</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Issued</th>
+                    <th>Due</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var invoice in Model)
+                {
+                    var statusText = invoice.Status switch
+                    {
+                        1 => "Pending",
+                        2 => "Paid",
+                        3 => "Void",
+                        4 => "Overdue",
+                        _ => "Unknown"
+                    };
+
+                    var badgeClass = invoice.Status switch
+                    {
+                        2 => "bg-success",
+                        4 => "bg-danger",
+                        3 => "bg-secondary",
+                        _ => "bg-warning text-dark"
+                    };
+
+                    <tr>
+                        <td>@invoice.InvoiceNumber</td>
+                        <td>@invoice.SubscriptionId</td>
+                        <td>@invoice.Currency @invoice.Amount.ToString("N2")</td>
+                        <td><span class="badge @badgeClass">@statusText</span></td>
+                        <td>@invoice.IssuedUtc.ToLocalTime().ToString("dd MMM yyyy")</td>
+                        <td>@invoice.DueUtc.ToLocalTime().ToString("dd MMM yyyy")</td>
+                        <td>
+                            @if (invoice.Status == 1)
+                            {
+                                <form asp-controller="Payments" asp-action="Pay" method="post">
+                                    <input type="hidden" name="invoiceId" value="@invoice.Id" />
+                                    <button class="btn btn-sm btn-primary" type="submit">Record payment</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
