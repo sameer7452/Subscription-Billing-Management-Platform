@@ -60,3 +60,20 @@ The solution follows a layered architecture with separate projects:
 - Enhanced reporting and dashboards
 - Additional automated test coverage
 - Deployment to Azure
+
+## User Interface
+
+### Overview
+![Overview](screenshots/overview.png)
+
+### Subscription Plans
+![Plans](screenshots/plans.png)
+
+### Subscriptions
+![Subscriptions](screenshots/subscriptions.png)
+
+### Invoices
+![Invoices](screenshots/invoices.png)
+
+### Payment History
+![Payments](screenshots/payments.png)
